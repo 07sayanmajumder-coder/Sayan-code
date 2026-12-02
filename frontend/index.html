@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TableGen | Multiplication Table Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">×</div>
+            TableGen
+        </div>
+        <div class="status">● Prototype Ready</div>
+    </header>
+
+    <section class="hero">
+        <div class="tag">CAA PROJECT · LEVEL 1</div>
+        <h1>
+            Learn multiplication<br>
+            <span>the easy way.</span>
+        </h1>
+        <p>
+            Generate accurate multiplication tables instantly.
+            Choose your number, set your range, and let TableGen
+            do the calculations for you.
+        </p>
+    </section>
+
+    <main class="container">
+
+        <div class="workspace">
+
+            <section class="card">
+                <h2>Generate Your Table</h2>
+                <p class="subtitle">
+                    Enter a number and choose the multiplier range.
+                </p>
+
+                <form id="tableForm">
+
+                    <div class="field">
+                        <label for="number">Enter your number</label>
+                        <input type="number" id="number"
+                               placeholder="Example: 5" step="1" required>
+                    </div>
+
+                    <div class="range">
+                        <div class="field">
+                            <label for="start">Starting multiplier</label>
+                            <input type="number" id="start"
+                                   value="1" step="1" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="end">Ending multiplier</label>
+                            <input type="number" id="end"
+                                   value="10" step="1" required>
+                        </div>
+                    </div>
+
+                    <button class="generate" id="generateButton" type="submit">
+                        Generate Table →
+                    </button>
+
+                    <div id="message" class="message"></div>
+                </form>
+
+                <div class="history">
+                    <div class="history-title">
+                        <h3>Recent Tables</h3>
+                        <button type="button" class="clear" id="clearHistory">
+                            Clear History
+                        </button>
+                    </div>
+
+                    <div id="historyList" class="history-list">
+                        <p class="history-empty">
+                            Your recent tables will appear here.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="result-header">
+                    <div>
+                        <h2>Results</h2>
+                        <p class="subtitle">
+                            Your generated multiplication table.
+                        </p>
+                    </div>
+
+                    <button type="button" class="clear" id="clearTable">
+                        Clear
+                    </button>
+                </div>
+
+                <div id="resultArea">
+                    <div class="empty">
+                        <div class="empty-icon">🧮</div>
+                        <h3>Ready to calculate?</h3>
+                        <p>
+                            Enter a number and click Generate Table
+                            to see your results here.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <section class="features">
+
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Results</h3>
+                <p>
+                    Generate multiplication tables in seconds
+                    with accurate calculations.
+                </p>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">✓</div>
+                <h3>Accurate Calculations</h3>
+                <p>
+                    Every result is calculated using
+                    C programming logic.
+                </p>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">📚</div>
+                <h3>Easy Learning</h3>
+                <p>
+                    Practice multiplication with flexible
+                    ranges and clear results.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <strong>TableGen</strong> · Multiplication Table Generator
+        <br><br>
+        JIS College of Engineering | CAA Project Level 1
+        <br><br>
+        © 2026 TableGen. All Rights Reserved.
+    </footer>
+
+    <script>
+        const form = document.getElementById("tableForm");
+        const numberInput = document.getElementById("number");
+        const startInput = document.getElementById("start");
+        const endInput = document.getElementById("end");
+
+        const message = document.getElementById("message");
+        const resultArea = document.getElementById("resultArea");
+        const historyList = document.getElementById("historyList");
+        const generateButton = document.getElementById("generateButton");
+
+        const clearTableButton = document.getElementById("clearTable");
+        const clearHistoryButton = document.getElementById("clearHistory");
+
+        let history = [];
+
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = "message " + type;
+        }
+
+        function clearMessage() {
+            message.textContent = "";
+            message.className = "message";
+        }
+
+        function generateTable(number, start, end, output) {
+            const lines = output.trim().split("\n");
+            let rows = "";
+
+            lines.forEach(line => {
+                const match = line.match(/^\s*(-?\d+)\s*x\s*(-?\d+)\s*=\s*(-?\d+)\s*$/);
+
+                if (match) {
+                    rows += `
+                        <tr>
+                            <td>${match[1]}</td>
+                            <td>${match[2]}</td>
+                            <td class="answer">${match[3]}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            resultArea.innerHTML = `
+                <div class="table-info">
+                    <div class="info-box">
+                        <span>Number</span>
+                        <strong>${number}</strong>
+                    </div>
+
+                    <div class="info-box">
+                        <span>Total Results</span>
+                        <strong>${lines.length}</strong>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Number</th>
+                                <th>Multiplier</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historyList.innerHTML = `
+                    <p class="history-empty">
+                        Your recent tables will appear here.
+                    </p>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = history.map((item, index) => `
+                <button type="button"
+                        class="history-item"
+                        data-index="${index}">
+                    Table of ${item.number}
+                </button>
+            `).join("");
+        }
+
+        async function requestTable(number, start, end) {
+            const response = await fetch("/generate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ number, start, end })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to generate table.");
+            }
+
+            return data.result;
+        }
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            clearMessage();
+
+            const number = Number(numberInput.value);
+            const start = Number(startInput.value);
+            const end = Number(endInput.value);
+
+            if (![number, start, end].every(Number.isSafeInteger)) {
+                showMessage("Please enter valid whole numbers.", "error");
+                return;
+            }
+
+            if (start > end) {
+                showMessage("Starting multiplier must not exceed ending multiplier.", "error");
+                return;
+            }
+
+            if (end - start > 99) {
+                showMessage("Please select at most 100 results.", "error");
+                return;
+            }
+
+            if (
+                !Number.isSafeInteger(number * start) ||
+                !Number.isSafeInteger(number * end)
+            ) {
+                showMessage("The multiplication results are too large.", "error");
+                return;
+            }
+
+            generateButton.disabled = true;
+            generateButton.textContent = "Generating...";
+
+            try {
+                const output = await requestTable(number, start, end);
+
+                generateTable(number, start, end, output);
+
+                history = history.filter(item =>
+                    !(item.number === number &&
+                      item.start === start &&
+                      item.end === end)
+                );
+
+                history.unshift({ number, start, end });
+                history = history.slice(0, 5);
+
+                renderHistory();
+                showMessage("Table generated successfully!", "success");
+
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                generateButton.disabled = false;
+                generateButton.textContent = "Generate Table →";
+            }
+        });
+
+        historyList.addEventListener("click", async function(event) {
+            const button = event.target.closest(".history-item");
+            if (!button) return;
+
+            const item = history[Number(button.dataset.index)];
+
+            numberInput.value = item.number;
+            startInput.value = item.start;
+            endInput.value = item.end;
+
+            try {
+                clearMessage();
+                const output = await requestTable(
+                    item.number, item.start, item.end
+                );
+                generateTable(item.number, item.start, item.end, output);
+            } catch (error) {
+                showMessage(error.message, "error");
+            }
+        });
+
+        clearTableButton.addEventListener("click", function() {
+            resultArea.innerHTML = `
+                <div class="empty">
+                    <div class="empty-icon">🧮</div>
+                    <h3>Ready to calculate?</h3>
+                    <p>
+                        Enter a number and click Generate Table
+                        to see your results here.
+                    </p>
+                </div>
+            `;
+            clearMessage();
+        });
+
+        clearHistoryButton.addEventListener("click", function() {
+            history = [];
+            renderHistory();
+        });
+    </script>
+
+</body>
+</html>
